@@ -83,8 +83,8 @@ async function main(): Promise<void> {
   };
   const mgr = new SubagentManager(initialCard, makeDispatcher(0));
   assert(mgr.canSpawn() === true, 'SubagentManager.canSpawn() true below cap');
-  // canSpawn reads ORCHESTRATOR_CONFIG.MAX_CONCURRENCY (frozen = 2); assert the cap value is 2.
-  assert(ORCHESTRATOR_CONFIG.MAX_CONCURRENCY === 2, `engine concurrency cap is 2 (got ${ORCHESTRATOR_CONFIG.MAX_CONCURRENCY})`);
+  // canSpawn reads ORCHESTRATOR_CONFIG.MAX_CONCURRENCY (frozen = 10); assert the cap value is 10.
+  assert(ORCHESTRATOR_CONFIG.MAX_CONCURRENCY === 10, `engine concurrency cap is 10 (got ${ORCHESTRATOR_CONFIG.MAX_CONCURRENCY})`);
 
   // (b) Real OrchestrationEngine concurrent wall-clock scaling across multi-folder jobs.
   const multiFolderPlan: BuildPlan = {
@@ -106,12 +106,12 @@ async function main(): Promise<void> {
   const parT0 = Date.now();
   await new OrchestrationEngine(multiFolderPlan, makeDispatcher(35), {
     skipTests: true,
-    maxConcurrency: 2,
+    maxConcurrency: 10,
   }).run();
   const engineParMs = Date.now() - parT0;
   assert(
     engineParMs < engineSeqMs * 0.75,
-    `engine concurrency=2 (${engineParMs}ms) < concurrency=1*0.75 (${Math.round(engineSeqMs * 0.75)}ms)`,
+    `engine concurrency=10 (${engineParMs}ms) < concurrency=1*0.75 (${Math.round(engineSeqMs * 0.75)}ms)`,
   );
 
   // (b2) Wall-clock scaling: cap 2 finishes ~2x faster than cap 1 on 4 tasks of 50ms.

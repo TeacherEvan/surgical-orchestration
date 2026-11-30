@@ -64,8 +64,9 @@ async function main() {
 
   const rows: Row[] = [baseline];
   rows.push(await measure('MAX_CONCURRENCY=1', { maxConcurrency: 1 }));
-  rows.push(await measure('MAX_CONCURRENCY=2 (engine cap)', { maxConcurrency: 2 }));
-  rows.push(await measure('MAX_CONCURRENCY=4 (capped)', { maxConcurrency: 4 }));
+  rows.push(await measure('MAX_CONCURRENCY=2', { maxConcurrency: 2 }));
+  rows.push(await measure('MAX_CONCURRENCY=4', { maxConcurrency: 4 }));
+  rows.push(await measure('MAX_CONCURRENCY=10 (engine cap)', { maxConcurrency: 10 }));
   rows.push(await measure('MAX_REVISION_CYCLES=1', { maxRevisionCycles: 1 }));
   rows.push(await measure('MAX_REVISION_CYCLES=3 (default)', { maxRevisionCycles: 3 }));
   rows.push(await measure('MAX_REVISION_CYCLES=5', { maxRevisionCycles: 5 }));

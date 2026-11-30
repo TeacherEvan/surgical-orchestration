@@ -185,13 +185,13 @@ async function testBoundedConcurrencyWorkerPool(): Promise<void> {
   const result = await engine.run();
 
   assert.equal(result.success, true);
-  assert.equal(maxObserved, 2, `engine must execute concurrently up to MAX_CONCURRENCY=2 (saw ${maxObserved})`);
+  assert.equal(maxObserved, 4, `engine must run all 4 jobs concurrently under MAX_CONCURRENCY=10 (saw ${maxObserved})`);
 
   const serialized = serializeJobCard(result.jobCard);
   assert.equal(Object.keys(serialized.jobs).length, 4);
   assert.equal(Array.isArray(serialized.completedHashes), true);
   assert.equal(serialized.completedHashes.length, 4);
-  console.log('  ok - bounded concurrency MAX_CONCURRENCY=2 and serializeJobCard()');
+  console.log('  ok - bounded concurrency MAX_CONCURRENCY=10 and serializeJobCard()');
 }
 
 async function testSpawnTestFixerAndCliImportGuard(): Promise<void> {

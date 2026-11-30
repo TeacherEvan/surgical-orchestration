@@ -6,7 +6,7 @@ Multi-folder subagent orchestration skill, TypeScript runtime engine, fail-close
 
 `surgical-orchestration` coordinates parallel subagent execution across disjoint folder boundaries using:
 
-- **One Parent Folder = One Agent Sandbox:** Isolated Worker/Verifier pairs capped at `MAX_CONCURRENCY = 2` with pre-slot scope checks and `try/finally` slot cleanup.
+- **One Parent Folder = One Agent Sandbox:** Isolated Worker/Verifier pairs capped at `MAX_CONCURRENCY = 10` with pre-slot scope checks and `try/finally` slot cleanup.
 - **Deterministic Loop Prevention & Compaction:** `ContextCompactor` shrinks verified ledgers past 75% token budget (`COMPACTION_TOKEN_THRESHOLD`) and `hashDebrief` escalates repeated failure cycles.
 - **`FAILED` Worker Non-Promotion & `AbortSignal`:** Failed workers short-circuit immediately before `VERIFIER` dispatch and thread cancellation signals across async subagent execution.
 - **Post-Build Review & `2 + 2` Composer:** Unified `defaultClassifyFile` routes files to `FRONTEND_REVIEWER` and `BACKEND_REVIEWER` over a frozen tree, and `compose()` distills 2 recommendations + 2 suggestions.

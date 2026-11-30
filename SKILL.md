@@ -16,7 +16,7 @@ metadata:
 
 ## Overview
 
-Coordinated, sandboxed multi-agent build orchestrator for changes spanning multiple directories. Every parent folder maps to one `WORKER`/`VERIFIER` pair bounded by `MAX_CONCURRENCY = 2`, strict `[SCOPE_INVALID]` realpath/symlink containment, `AbortSignal` timeouts, `FAILED`-worker non-promotion, 75% context compaction, debrief-hash loop detection, and a post-build `2 + 2` Code Review Composer.
+Coordinated, sandboxed multi-agent build orchestrator for changes spanning multiple directories. Every parent folder maps to one `WORKER`/`VERIFIER` pair bounded by `MAX_CONCURRENCY = 10`, strict `[SCOPE_INVALID]` realpath/symlink containment, `AbortSignal` timeouts, `FAILED`-worker non-promotion, 75% context compaction, debrief-hash loop detection, and a post-build `2 + 2` Code Review Composer.
 
 ## When to Use
 
@@ -37,7 +37,7 @@ flowchart TD
 
     Plan["Build Plan & Blueprint"] --> Check{"Disjoint Folders >= 2?"}
     Check -- "No (Single Scope)" --> Direct["Build Directly & Verify"] --> Review
-    Check -- "Yes (Multi-Folder)" --> Pool["Bounded Pool (MAX_CONCURRENCY=2)"]
+    Check -- "Yes (Multi-Folder)" --> Pool["Bounded Pool (MAX_CONCURRENCY=10)"]
     Pool --> Scope["Pre-Slot [SCOPE_INVALID] & O_NOFOLLOW Guard"]
     Scope --> Worker["WORKER (Scoped Folder)"]
     Worker -- "FAILED" --> Short["Short-Circuit -> Retry / Escalate"]
@@ -56,7 +56,7 @@ flowchart TD
 
 1. Validate the `BuildPlan` against [`references/build-plan-schema.json`](references/build-plan-schema.json) and record claims in [`references/blueprint-plan-format.md`](references/blueprint-plan-format.md).
 2. **Single-scope rule (`Step 1a`):** If every path resolves to one `parentFolder`, skip `WORKER`/`VERIFIER` fan-out, implement directly, run verification gates, and run read-only post-build review in Step 5.
-3. For 2+ disjoint folders, initialize a `JobCard` (`PENDING`), capping active dispatches at `ORCHESTRATOR_CONFIG.MAX_CONCURRENCY` (`2`) and cycles at `MAX_REVISION_CYCLES` (`3`). When spawning multiple parallel workers in one repository, prefer separate `git worktree` paths per worker.
+3. For 2+ disjoint folders, initialize a `JobCard` (`PENDING`), capping active dispatches at `ORCHESTRATOR_CONFIG.MAX_CONCURRENCY` (`10`) and cycles at `MAX_REVISION_CYCLES` (`3`). When spawning multiple parallel workers in one repository, prefer separate `git worktree` paths per worker.
 
 ### Step 2: Scoped Worker/Verifier Loop
 
