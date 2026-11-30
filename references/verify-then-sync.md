@@ -36,13 +36,20 @@ Detect it:
      (`node -e "console.log(require('next/package.json').version)"`).
    - Doc version drift: grep `*.md` for stale stack versions (e.g. "Next.js 15"
      when the stack is 16). Sync README + AGENTS to the real versions.
-4. **Commit scoped files only.** Exclude agent-instruction / cache dirs:
+   - A changed constant counts as intended only when config, docs, tests and
+     benchmarks moved together; see `references/verify-then-sync-drift-triage.md`.
+4. **Mirror only after the gates are green.** If the change touches mirrored
+   assets, run the skill repo's `scripts/sync-skill.sh` as `check` → `sync` →
+   `verify`; installs lagging the repo are what make two sessions quote different
+   limits. Never hand-edit an install — see `opencode-mirror-skills` for the full
+   mirror rules.
+5. **Commit scoped files only.** Exclude agent-instruction / cache dirs:
    `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/` are NOT project source and
    `AGENTS.md` is write-protected (edits are blocked without explicit consent).
    Stage the real source: components, app routes, convex, config, `docs/plans`.
-5. **Push:** `git push origin <branch>`. Confirm
+6. **Push:** `git push origin <branch>`. Confirm
    `git rev-list --left-right --count origin/<branch>...HEAD` reads `0 0`.
-6. If the remote enforces PR-only, the direct push may report the rule
+7. If the remote enforces PR-only, the direct push may report the rule
    "bypassed" — that is expected for maintainer pushes; note it and move on.
 
 ## Why

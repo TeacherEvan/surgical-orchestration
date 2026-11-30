@@ -57,6 +57,7 @@ flowchart TD
 1. Validate the `BuildPlan` against [`references/build-plan-schema.json`](references/build-plan-schema.json) and record claims in [`references/blueprint-plan-format.md`](references/blueprint-plan-format.md).
 2. **Single-scope rule (`Step 1a`):** If every path resolves to one `parentFolder`, skip `WORKER`/`VERIFIER` fan-out, implement directly, run verification gates, and run read-only post-build review in Step 5.
 3. For 2+ disjoint folders, initialize a `JobCard` (`PENDING`), capping active dispatches at `ORCHESTRATOR_CONFIG.MAX_CONCURRENCY` (`10`) and cycles at `MAX_REVISION_CYCLES` (`3`). When spawning multiple parallel workers in one repository, prefer separate `git worktree` paths per worker.
+4. **Config truth:** `ORCHESTRATOR_CONFIG` in `references/types.ts` is the runtime value; `SKILL.md` prose, archived plans and installed copies can lag it. Asked for a limit, compare the canonical checkout's working tree against `HEAD` and each install, then report the divergence instead of quoting one copy. The cap is a default (`Math.max(1, opts?.maxConcurrency ?? ORCHESTRATOR_CONFIG.MAX_CONCURRENCY)`), not a hard ceiling.
 
 ### Step 2: Scoped Worker/Verifier Loop
 
