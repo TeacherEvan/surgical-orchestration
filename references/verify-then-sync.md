@@ -42,14 +42,26 @@ Detect it:
    assets, run the skill repo's `scripts/sync-skill.sh` as `check` → `sync` →
    `verify`; installs lagging the repo are what make two sessions quote different
    limits. Never hand-edit an install — see `opencode-mirror-skills` for the full
-   mirror rules.
-5. **Commit scoped files only.** Exclude agent-instruction / cache dirs:
+   mirror rules. For a second desk, mirror over SSH instead of pointing `HOME` at
+   the peer's directory: the script runs under the local account and cannot create
+   directories in another user's home. Copy the divergent files with `scp` (bracket
+   IPv6 literals) and prove parity with a full-tree SHA256 listing from the peer.
+5. **Produce a frozen-tree review artifact when no source mutation is needed.**
+   Require an empty `git status --porcelain` and record `git rev-parse --short HEAD`.
+   Build the `BuildPlan` from the intended diff with
+   `git diff --name-status <base>..HEAD`, excluding generated artifacts (for
+   example Godot `*.uid`, `.godot/`, build outputs). From the canonical skill
+   checkout run `--dry-run` then `--review` on that plan. Save the gate result,
+   dry-run scope list, file classification and the exact 2 recommendations + 2
+   suggestions under the project's audit/docs directory. Leave the artifact
+   unstaged unless the user asked for a commit — it is a record, not source.
+6. **Commit scoped files only.** Exclude agent-instruction / cache dirs:
    `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/` are NOT project source and
    `AGENTS.md` is write-protected (edits are blocked without explicit consent).
    Stage the real source: components, app routes, convex, config, `docs/plans`.
-6. **Push:** `git push origin <branch>`. Confirm
+7. **Push:** `git push origin <branch>`. Confirm
    `git rev-list --left-right --count origin/<branch>...HEAD` reads `0 0`.
-7. If the remote enforces PR-only, the direct push may report the rule
+8. If the remote enforces PR-only, the direct push may report the rule
    "bypassed" — that is expected for maintainer pushes; note it and move on.
 
 ## Why

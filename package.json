@@ -1,6 +1,6 @@
 {
   "name": "surgical-orchestration",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
   "description": "Multi-folder subagent orchestration runtime, sandbox guards, and JSON Schema 2020-12 contracts",

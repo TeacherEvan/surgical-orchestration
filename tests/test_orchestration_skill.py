@@ -73,7 +73,7 @@ def test_skill_markdown_budget_frontmatter_and_mermaid() -> None:
     assert desc.startswith("Use when")
     assert desc.endswith(".")
     assert len(desc) <= 60
-    assert fm["version"] == "1.2.0"
+    assert fm["version"] == "1.3.0"
 
     meta = fm.get("metadata")
     assert isinstance(meta, dict)

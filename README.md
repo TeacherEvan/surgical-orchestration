@@ -1,4 +1,4 @@
-# Surgical Orchestration (`v1.2.0`)
+# Surgical Orchestration (`v1.3.0`)
 
 Multi-folder subagent orchestration skill, TypeScript runtime engine, fail-closed filesystem scope sandbox, and JSON Schema Draft `2020-12` contracts.
 

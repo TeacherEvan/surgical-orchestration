@@ -1,7 +1,7 @@
 ---
 name: surgical-orchestration
 description: "Use when coordinating multi-folder subagent builds."
-version: 1.2.0
+version: 1.3.0
 author: "TeacherEvan, Hermes Agent (based on a Gemini AI architectural review)"
 license: MIT
 platforms: [linux, macos, windows]
@@ -87,7 +87,24 @@ npx tsx references/surgical-orchestration.ts --dry-run references/build-plan.jso
 npx tsx references/surgical-orchestration.ts --review references/build-plan.json
 ```
 
+## Pitfalls
+
+- **Build plan schema mismatch:** The CLI validates against `references/build-plan-schema.json` which expects `{ description, changes: [{filePath, description, type: add|modify|delete}] }`. Do NOT use a `steps` array with `stepId`, `parentFolder`, `verificationCommands` — that format is for a different planner. Always write the plan in the `agentplan` format (blueprint + `@JOB` lines) per `references/blueprint-plan-format.md`, or use the minimal schema above. A schema validation error `requires description and non-empty changes` means the wrong structure was passed.
+- **Single-scope bypass:** If all changes resolve to one parent folder (e.g., repo root + `convex/` both under `ShapeKeeper/`), the orchestrator adds zero parallel gain. Build directly, run gates, then invoke read-only post-build review (Step 4) instead of forcing `WORKER`/`VERIFIER` fan-out.
+- **Convex codegen before typecheck:** After modifying Convex schema or HTTP actions, run `npx convex codegen` *before* `npm run typecheck` — the generated bindings must exist for TS to pass.
+- **Live-verify after deploy:** For web changes requested as "set it up", commit, push, deploy, then `curl` the live endpoints. A local green test suite does not prove the deployed config matches; `config.js` on Vercel must have the same `PAYSTACK_PUBLIC_KEY` and `PAYWALL_ENABLED` values as the repo.
+
 Importing `references/surgical-orchestration.ts` programmatically never invokes `main()` (`isCliEntryPoint()` guard). For TS verification traps and mirror hygiene, see [`references/verify-skill-typescript.md`](references/verify-skill-typescript.md).
+
+## Build Plan Formats — Two Distinct Wire Formats
+
+The skill uses **two different plan formats** for different consumers:
+
+1. **JSON Schema format** (`references/build-plan-schema.json`) — for CLI validation (`--dry-run`, `--review`). Required fields: `description` (string), `changes[]` (array of objects with `filePath`, `description`, `type: add|modify|delete`). This is what the TypeScript CLI parses and validates.
+
+2. **Agentplan format** (`references/blueprint-plan-format.md`) — for subagent communication. Field-tagged, newline-delimited, `|`-separated (`@META`, `@FACT`, `@JOB`, `@SEQ`, `@EXIT`, etc.). This is the wire format passed to WORKER/VERIFIER subagents; it is NOT validated by the CLI.
+
+**Pitfall:** Do not feed an agentplan-format block to the CLI `--dry-run`; it will fail schema validation. Do not feed a JSON-schema plan to a subagent; it will not parse the `@TAG` lines. Generate the correct format for the consumer: JSON for the CLI, agentplan for subagents.
 
 ## References
 
