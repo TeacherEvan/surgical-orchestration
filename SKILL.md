@@ -22,6 +22,7 @@ Coordinated, sandboxed multi-agent build orchestrator for changes spanning multi
 
 - Changes touch 2 or more disjoint directories that can be built and verified in parallel.
 - A build plan requires isolated folder scopes, deterministic loop protection, integration test recovery, and consolidated post-build code review.
+- Another Hermes session is mid-build and the user asks you to assist or check its running processes (see "Assisting a run another session owns").
 
 ## When Not to Use
 
@@ -78,6 +79,20 @@ flowchart TD
 2. Classify files with unified `defaultClassifyFile()` (`references/classifier.ts`: `FRONTEND`, `BACKEND`, or `AMBIGUOUS` covering both `/dir/` and path-start `dir/`, including `convex/`). Route `AMBIGUOUS` files to both `FRONTEND_REVIEWER` and `BACKEND_REVIEWER`.
 3. Collect `recommendations` and `suggestions` (`parseSubagentResult` in `references/hermes-adapter.ts`) and reduce via `compose()` (`references/review-layer.ts`) to **at most 2 recommendations + 2 suggestions**.
 
+## Assisting a run another session owns
+
+When asked to "assist with the running processes" while another Hermes session is mid-build, contribute read-only checks — do not start a parallel worker or edit the same repo.
+
+1. **Identify the owner first.** `tr '\0' '\n' < /proc/<pid>/environ | grep -E 'HERMES_SESSION_ID|HERMES_SESSION_CHAT_ID'` names the session that spawned the process; `ps -o pid,ppid,etime,stat -p <pid>` shows its `bash -lic …` wrapper parent. `process_manage action=list` is per-session and empty for work you did not start.
+2. **Read its transcript, not the log chatter.** `sqlite3 file:$HERMES_HOME/state.db?mode=ro "select id, role, tool_name, substr(content,1,300), timestamp from messages where session_id='<id>' order by id desc limit 30"` shows the step it is on and whether it has already consumed the result you are waiting on. Check this before calling anything stuck.
+3. **Watch the output files.** Background jobs write their result to `~/.hermes/cache/scratch/*-out.txt` (0 bytes until done) and chatter to `*.log`; poll size until non-empty, then read the verdict. Never kill or re-dispatch a process the owner started.
+4. **Add only read-only readiness checks.** `git rev-list --left-right --count origin/main...HEAD`, `git merge-tree $(git merge-base main HEAD) main HEAD | grep -c '^<<<<<<<'`, a secret scan of `git diff main...HEAD`. Flag working-tree churn left by gate runs (Godot rewrites `.tscn` resource ids en masse) so a fix agent does not sweep it into its commit.
+5. **De-duplicate, don't replicate.** If the owner has just read a `FIX FIRST` verdict and dispatched fix agents, do not launch a competing review of the same pre-fix tree — report state and let it finish. A re-review after the fixes land is a separate, later gate (see step 7).
+6. **A status summary is not assistance — verify the findings yourself.** Read the code behind each P1 (and the P2s you can), quote the failing line, and say whether it holds up; repeating the reviewer's text adds nothing. When the fix agents exit, confirm on the branch: `git log --oneline <reviewed-head>..HEAD`, `git rev-parse HEAD origin/<branch>`, re-run the targeted test files yourself, grep each fix, then report what actually changed. The user's pushback on a report-only reply is a signal to do this pass, not to restate the same tables.
+7. **Close a `FIX FIRST` round with a fresh re-review of the fixed head.** Write a new read-only prompt per repo that names the reviewed head, lists the prior findings, and asks per finding "genuinely fixed?" plus "does the fix diff introduce regressions?". Launch it once the fix commits are pushed. A `MERGE OK` on the fixed head is the only verdict that closes the round — the fix agent's own summary is not one.
+8. **Wait on the PID, never `pgrep -f` your own pattern.** A `for i in $(seq 1 27); do pgrep -f "agy -p" || break; sleep 20; done` loop matches its own bash wrapper command line (which contains `agy -p`), so it always burns every iteration before exiting. Use `kill -0 <pid>` (or bracket the pattern, `pgrep -f "[a]gy -p"`) in the wait loop and poll the `-out.txt` size for completion.
+9. **A re-review that lands after the merge still counts.** If `git log -1` shows `Merge pull request #N` at the same head you reviewed, the owner merged while your review ran. Report the verdict on that head anyway, and pass any remaining non-blocking P3 to the user as a follow-up instead of discarding it.
+
 ## Verification and CLI
 
 ```bash
@@ -93,6 +108,7 @@ npx tsx references/surgical-orchestration.ts --review references/build-plan.json
 - **Single-scope bypass:** If all changes resolve to one parent folder (e.g., repo root + `convex/` both under `ShapeKeeper/`), the orchestrator adds zero parallel gain. Build directly, run gates, then invoke read-only post-build review (Step 4) instead of forcing `WORKER`/`VERIFIER` fan-out.
 - **Convex codegen before typecheck:** After modifying Convex schema or HTTP actions, run `npx convex codegen` *before* `npm run typecheck` — the generated bindings must exist for TS to pass.
 - **Live-verify after deploy:** For web changes requested as "set it up", commit, push, deploy, then `curl` the live endpoints. A local green test suite does not prove the deployed config matches; `config.js` on Vercel must have the same `PAYSTACK_PUBLIC_KEY` and `PAYWALL_ENABLED` values as the repo.
+- **Divergent-branch sync:** re-landing one branch's fixes onto another is a cherry-pick portfolio, not a plain merge. Deduplicate merged worker commits (two-parent commits carry no unique content), port conflicted hunks onto the refactored base instead of picking a side, and after merging prove `git diff --quiet <verified-tip>` — clean auto-merges can duplicate lines both sides added. Full recipe: [`references/branch-sync-replay.md`](references/branch-sync-replay.md).
 
 Importing `references/surgical-orchestration.ts` programmatically never invokes `main()` (`isCliEntryPoint()` guard). For TS verification traps and mirror hygiene, see [`references/verify-skill-typescript.md`](references/verify-skill-typescript.md).
 
@@ -120,6 +136,7 @@ The skill uses **two different plan formats** for different consumers:
 | [`references/jobcard-schema.json`](references/jobcard-schema.json), [`references/debrief-schema.json`](references/debrief-schema.json), [`references/subagent-exit-schema.json`](references/subagent-exit-schema.json), [`references/build-plan-schema.json`](references/build-plan-schema.json) | Draft `2020-12` strict (`unevaluatedProperties: false`) schemas |
 | [`references/orchestrator-prompt.md`](references/orchestrator-prompt.md), [`references/subagent-prompt.md`](references/subagent-prompt.md), [`references/blueprint-plan-format.md`](references/blueprint-plan-format.md) | Orchestrator/subagent prompts and verified-fact blueprint specification |
 | [`references/pitfalls.md`](references/pitfalls.md), [`references/verify-skill-typescript.md`](references/verify-skill-typescript.md), [`references/verify-then-sync.md`](references/verify-then-sync.md), [`references/verify-then-sync-drift-triage.md`](references/verify-then-sync-drift-triage.md), [`references/verify-then-sync-parallel-push.md`](references/verify-then-sync-parallel-push.md) | Field pitfalls, TS/tsx verification recipe, and post-refactor verification/sync workflows |
+| [`references/branch-sync-replay.md`](references/branch-sync-replay.md) | Divergent-branch sync: cherry-pick replay across refactored bases, package.json/lock conflict resolution, verified-tree merge proof and remote checks |
 
 ## Related Skills
 
