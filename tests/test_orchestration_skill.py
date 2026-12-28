@@ -217,3 +217,27 @@ def test_typescript_compile_and_behavioral_suites() -> None:
             check=False,
         )
         assert res.returncode == 0, f"{script} failed:\n{res.stdout}\n{res.stderr}"
+
+
+def test_markdown_links_and_prompt_consistency() -> None:
+    link_re = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+    for doc_name in ("SKILL.md", "README.md"):
+        doc_path = REPO_ROOT / doc_name
+        text = doc_path.read_text(encoding="utf-8")
+        for target in link_re.findall(text):
+            if target.startswith(("http://", "https://", "mailto:", "#")):
+                continue
+            target_path = target.split("#", 1)[0]
+            assert (doc_path.parent / target_path).resolve().exists(), (
+                f"Broken link in {doc_name}: {target}"
+            )
+
+    orch_prompt = (REFERENCES_DIR / "orchestrator-prompt.md").read_text(
+        encoding="utf-8"
+    )
+    assert "Maximum 2 active subagents" not in orch_prompt
+    assert "10" in orch_prompt
+    assert "ORCHESTRATOR_CONFIG.MAX_CONCURRENCY" in orch_prompt
+
+    skill_text = (REPO_ROOT / "SKILL.md").read_text(encoding="utf-8")
+    assert "Step 5" not in skill_text

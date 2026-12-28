@@ -135,6 +135,14 @@ try {
     () => openScopedFile(path.join(scope, 'leaf-link.txt'), scope, 'open-symlink-probe'),
     /\[SCOPE_INVALID\]/,
   );
+  assert.throws(
+    () => openScopedFile(scope, scope, 'open-dir-probe'),
+    /\[SCOPE_INVALID\]/,
+  );
+  assert.throws(
+    () => assertScopeBoundary(path.join(nestedReal, 'ok.txt', 'child.txt'), scope, 'nondir-ancestor-probe'),
+    /\[SCOPE_INVALID\]/,
+  );
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
