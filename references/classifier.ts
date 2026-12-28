@@ -16,7 +16,7 @@ export interface ChangedFile {
  * Buckets a single changed file path into a review lane.
  */
 export function defaultClassifyFile(filePath: string): FileLane {
-  const lower = filePath.toLowerCase();
+  const lower = filePath.replace(/\\/g, '/').toLowerCase();
   const isFrontend =
     /\.(tsx|jsx|vue|svelte|css|html|scss|sass|less)$/.test(lower) ||
     /(^|\/)components(\/|$)/.test(lower) ||

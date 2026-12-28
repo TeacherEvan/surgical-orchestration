@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events';
-import { resolveRealPath } from './security.js';
+import { assertScopeBoundary } from './security.js';
 import {
   ORCHESTRATOR_CONFIG,
   type AgentRole,
@@ -75,8 +75,8 @@ export class SubagentManager extends EventEmitter {
       );
     }
 
-    // Fail closed on dangling symlinks or unresolvable scope paths before consuming a slot.
-    resolveRealPath(payload.allowedFolderScope);
+    // Fail closed on symlink scopes, dangling symlinks, or invalid paths before consuming a slot.
+    assertScopeBoundary(payload.allowedFolderScope, payload.allowedFolderScope, payload.missionId);
 
     if (externalSignal?.aborted) {
       throw new Error(`[ABORTED] Subagent '${payload.missionId}' aborted before dispatch.`);
@@ -140,6 +140,7 @@ export class SubagentManager extends EventEmitter {
   }
 
   private terminateAgent(agentId: string, reason: string): void {
+    if (!this.activeAgents.has(agentId)) return;
     this.activeAgents.delete(agentId);
     this.emit('agent_terminated', { agentId, reason });
   }

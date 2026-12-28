@@ -2,18 +2,20 @@ import { execSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { BuildPlan, FolderJob, SubagentResult, TestResult } from './types.js';
-import { isInsideFolder } from './compactor.js';
+
+export function parentFolderForChange(filePath: string): string {
+  const parent = path.normalize(path.dirname(filePath));
+  const parts = parent.split(path.sep);
+  if (parts.length >= 2) {
+    return parts.slice(0, 2).join(path.sep);
+  }
+  return parts[0] || '.';
+}
 
 export function buildJobMap(plan: BuildPlan): Map<string, FolderJob> {
   const folders = new Set<string>();
   for (const change of plan.changes) {
-    const parent = path.dirname(change.filePath);
-    const parts = parent.split(path.sep);
-    if (parts.length >= 2) {
-      folders.add(parts.slice(0, 2).join(path.sep));
-    } else if (parts.length === 1 && parts[0]) {
-      folders.add(parts[0]);
-    }
+    folders.add(parentFolderForChange(change.filePath));
   }
   const jobs = new Map<string, FolderJob>();
   Array.from(folders).forEach((folder, index) => {
@@ -24,8 +26,8 @@ export function buildJobMap(plan: BuildPlan): Map<string, FolderJob> {
 }
 
 export function buildWorkerInstructions(job: FolderJob, plan: BuildPlan): string {
-  const relevantChanges = plan.changes.filter((c) =>
-    isInsideFolder(path.dirname(c.filePath), job.parentFolder),
+  const relevantChanges = plan.changes.filter(
+    (c) => parentFolderForChange(c.filePath) === job.parentFolder,
   );
   const feedback = job.lastVerifierFeedback
     ? `\nFeedback from attempt ${job.attempts} (address first):\n${job.lastVerifierFeedback}\n`
@@ -114,7 +116,10 @@ export function buildTestFixerContext(projectRoot: string, testResult: TestResul
 
 function extractFailingSpecs(output: string): string[] {
   const specs = new Set<string>();
-  const patterns = [/([\w/.-]+\.spec\.(ts|js)):?\d*/g, /([\w/.-]+\.test\.(ts|js)):?\d*/g];
+  const patterns = [
+    /([\w/.-]+\.spec\.(ts|tsx|js|jsx|mjs|cjs)):?\d*/g,
+    /([\w/.-]+\.test\.(ts|tsx|js|jsx|mjs|cjs)):?\d*/g,
+  ];
   for (const pattern of patterns) {
     for (const match of output.matchAll(pattern)) {
       if (match[1]) specs.add(match[1]);
@@ -134,8 +139,9 @@ export function executePlaywrightCommand(projectRoot: string): TestResult {
     return { passed: true };
   } catch (error: unknown) {
     const errObj = error as { stdout?: Buffer | string; stderr?: Buffer | string; message?: string };
-    const failureLog =
-      errObj.stdout?.toString() || errObj.stderr?.toString() || errObj.message || 'Playwright failed';
+    const stdout = errObj.stdout?.toString().trim() ?? '';
+    const stderr = errObj.stderr?.toString().trim() ?? '';
+    const failureLog = [stdout, stderr].filter(Boolean).join('\n') || errObj.message || 'Playwright failed';
     return {
       passed: false,
       trace: failureLog,

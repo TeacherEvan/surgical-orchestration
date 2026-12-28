@@ -157,7 +157,12 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
   }
 
   if (review) {
-    return runReview(parsedPlan, dryRunDispatcher);
+    try {
+      return await runReview(parsedPlan, dryRunDispatcher);
+    } catch (err) {
+      console.error('[ORCHESTRATOR] Fatal error:', err);
+      return 1;
+    }
   }
 
   console.log('[ORCHESTRATOR] Starting Surgical Orchestration...');
@@ -205,7 +210,12 @@ function isCliEntryPoint(): boolean {
 }
 
 if (isCliEntryPoint()) {
-  main().then((code) => {
-    process.exitCode = code;
-  });
+  main()
+    .then((code) => {
+      process.exitCode = code;
+    })
+    .catch((err) => {
+      console.error('[ORCHESTRATOR] Fatal error:', err);
+      process.exitCode = 1;
+    });
 }

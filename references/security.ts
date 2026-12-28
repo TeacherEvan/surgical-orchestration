@@ -190,9 +190,9 @@ export function openScopedFile(
 
   try {
     const fdStat = fs.fstatSync(fd);
-    if (fdStat.isSymbolicLink()) {
+    if (fdStat.isSymbolicLink() || !fdStat.isFile()) {
       throw new Error(
-        `[SCOPE_INVALID] [SECURITY_VIOLATION] Subagent '${safeAgent}' opened symlink fd at '${verifiedPath}'.`,
+        `[SCOPE_INVALID] [SECURITY_VIOLATION] Subagent '${safeAgent}' opened non-regular file fd at '${verifiedPath}'.`,
       );
     }
     return fd;
