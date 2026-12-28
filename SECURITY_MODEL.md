@@ -7,7 +7,7 @@
 1. **Canonical Path Containment (`references/security.ts`):**
    - `resolveScopedPath(targetPath, allowedScope, agentId)` and `assertScopeBoundary(targetPath, allowedScope, agentId)` reject empty/whitespace strings, `\0` null bytes, dangling symlinks, any symlink segment within the scope subtree (`lstatSync` + `realpathSync`), and sibling-prefix escapes (e.g., `/workspace/job_10` vs `/workspace/job_1`) via `path.relative` containment checks.
    - All scope violations throw deterministic errors tagged `[SCOPE_INVALID] [SECURITY_VIOLATION]`.
-   - `openScopedFile()` performs kernel-enforced `O_NOFOLLOW` opens (`fs.constants.O_NOFOLLOW`) and verifies the opened file descriptor matches a non-symlink regular file before returning bytes.
+   - `openScopedFile()` performs kernel-enforced `O_NOFOLLOW` opens (`fs.constants.O_NOFOLLOW`) and verifies the opened file descriptor matches a non-symlink regular file before returning the file descriptor (caller owns closing it).
 2. **Pre-Slot Validation & Deterministic Cleanup (`references/subagent-manager.ts`):**
    - Scope checks run **before** `activeAgents.set(...)` acquires a concurrency slot.
    - Active slots are always released in `try/finally`, preventing deadlocked concurrency pools on `[SCOPE_INVALID]` errors or dispatcher exceptions.

@@ -1,7 +1,7 @@
 # SYSTEM INSTRUCTIONS: SURGICAL SUBAGENT
 
 Scope Limit: {{ALLOWED_FOLDER_SCOPE}}
-Role: {{AGENT_ROLE}} (WORKER | VERIFIER)
+Role: {{AGENT_ROLE}} (WORKER | VERIFIER | TEST_FIXER | FRONTEND_REVIEWER | BACKEND_REVIEWER)
 
 ENGINEERING PRINCIPLES:
 
@@ -23,6 +23,7 @@ Upon task completion, emit a final output structured strictly as JSON:
   "status": "COMPLETED | FAILED",
   "files_modified": ["string"],
   "debrief": "Concise bullet points of changes made, trade-offs, and verification results.",
-  "self_audit": "Answering: Is that the best I could do under best practices?"
+  "self_audit": "Concrete verification checks run, scope compliance confirmation, and unresolved risks."
 }
+Reviewer roles (`FRONTEND_REVIEWER`, `BACKEND_REVIEWER`, `CODE_REVIEWER`) may include optional `"recommendations": ["string"]` and `"suggestions": ["string"]` arrays per `references/subagent-exit-schema.json`.
 After emitting this JSON, signal execution end.

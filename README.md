@@ -7,7 +7,7 @@ Multi-folder subagent orchestration skill, TypeScript runtime engine, fail-close
 `surgical-orchestration` coordinates parallel subagent execution across disjoint folder boundaries using:
 
 - **One Parent Folder = One Agent Sandbox:** Isolated Worker/Verifier pairs capped at `MAX_CONCURRENCY = 10` with pre-slot scope checks and `try/finally` slot cleanup.
-- **Deterministic Loop Prevention & Compaction:** `ContextCompactor` shrinks verified ledgers past 75% token budget (`COMPACTION_TOKEN_THRESHOLD`) and `hashDebrief` escalates repeated failure cycles.
+- **Deterministic Loop Prevention & Compaction:** `ContextCompactor` strips verified debrief bodies (gating full hashes via `COMPACTION_TOKEN_THRESHOLD = 0.75`), and `computeDebriefHash` + `loopGuardIsDuplicateHash` escalate repeated failure cycles.
 - **`FAILED` Worker Non-Promotion & `AbortSignal`:** Failed workers short-circuit immediately before `VERIFIER` dispatch and thread cancellation signals across async subagent execution.
 - **Post-Build Review & `2 + 2` Composer:** Unified `defaultClassifyFile` routes files to `FRONTEND_REVIEWER` and `BACKEND_REVIEWER` over a frozen tree, and `compose()` distills 2 recommendations + 2 suggestions.
 
@@ -22,7 +22,7 @@ Multi-folder subagent orchestration skill, TypeScript runtime engine, fail-close
 | `references/*.md` | Prompt templates, blueprint format, pitfalls, TypeScript verification, and git sync protocols |
 | `tests/` | Repo-only behavioral & security suites (`security.test.ts`, `orchestrator.review.test.ts`, `schema-drift.test.ts`, `engine.test.ts`, `test_orchestration_skill.py`) |
 | `benchmarks/` | Accuracy, concurrency timing, compaction token sweep, CLI runner, Playwright E2E spec, and parameter reporter |
-| `scripts/` | `conform.py` (family conformance gate) and `sync-skill.sh` (8-target byte-verified skill mirror tool) |
+| `scripts/` | `conform.py` (family conformance gate), `run-ci-locally.py` (local CI workflow runner), and `sync-skill.sh` (8-target byte-verified skill mirror tool) |
 
 ## Quick Verification
 

@@ -1,6 +1,6 @@
 // Token-use sweep tests (Task 4).
-// ContextCompactor.compact(jobCard) takes only the jobCard; the compaction
-// threshold is a frozen const (ORCHESTRATOR_CONFIG.COMPACTION_TOKEN_THRESHOLD=0.75).
+// ContextCompactor.compact(jobCard, threshold) accepts an optional threshold
+// defaulting to ORCHESTRATOR_CONFIG.COMPACTION_TOKEN_THRESHOLD (0.75).
 // So we assert the RELATIVE, monotonic properties the threshold exists to guarantee:
 //  - a ledger of all-VERIFIED jobs is SMALLER than all-active (verified bodies dropped, only hash kept)
 //  - ledger token estimate grows monotonically with job count

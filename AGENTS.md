@@ -6,7 +6,7 @@ Guidance for AI coding agents working inside the `surgical-orchestration` reposi
 
 - This repository owns the **`surgical-orchestration`** skill (`SKILL.md`, `README.md`, `LICENSE`, `AGENTS.md`, `SECURITY_MODEL.md`, `references/`) plus repo-only verification, benchmark, CI, and packaging files (`tests/`, `benchmarks/`, `scripts/`, `.github/`, `package.json`, `tsconfig.json`, `docs/`).
 - Never modify sibling repositories (such as `Surgical-Pruning/` or `Surgical-Investigation/`) unless explicitly assigned.
-- Never copy `node_modules/`, `tests/`, `benchmarks/`, `.github/`, `package.json`, or repo-only scripts (`scripts/conform.py`, `scripts/sync-skill.sh`) into `~/.hermes` or other local agent skill mirrors.
+- Never copy `node_modules/`, `tests/`, `benchmarks/`, `.github/`, `package.json`, or repo-only scripts (`scripts/conform.py`, `scripts/run-ci-locally.py`, `scripts/sync-skill.sh`) into `~/.hermes` or other local agent skill mirrors.
 - Never run `git push` unless explicitly asked by the user.
 
 ## Architecture & Invariants
@@ -25,6 +25,6 @@ Run checks cleanly without leaving cache directories in gitignored worktrees or 
 - Benchmarks: `npm run bench`
 - JSON Schema `2020-12` validation: `check-jsonschema --check-metaschema references/*-schema.json && check-jsonschema --schemafile references/build-plan-schema.json references/build-plan.json benchmarks/fixtures/*.plan.json`
 - Python test suite: `pytest -o cache_dir=/tmp/pytest-orch -v tests/`
-- Python lint, format & typing: `ruff check --no-cache scripts/ tests/ && ruff format --check --no-cache scripts/ tests/ && mypy --strict --cache-dir /tmp/mypy-orch scripts/`
+- Python lint, format & typing: `ruff check --no-cache scripts/ tests/ && ruff format --check --no-cache scripts/ tests/ && mypy --strict --ignore-missing-imports --cache-dir /tmp/mypy-orch scripts/ tests/`
 - Shell & workflow lint: `shellcheck -x scripts/sync-skill.sh && yamllint .github/workflows/skill-ci.yml`
 - Mirror verification: `bash scripts/sync-skill.sh verify`

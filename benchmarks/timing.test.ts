@@ -120,7 +120,7 @@ async function main(): Promise<void> {
   console.log(`  wall: cap1=${w1}ms cap2=${w2}ms`);
   assert(w2 < w1 * 0.7, `cap2 (${w2}ms) < cap1*0.7 (${Math.round(w1 * 0.7)}ms) — parallel speedup`);
   // A cap of 4 is no SLOWER than cap 2 (extra workers never hurt; the real
-  // engine's own cap (asserted above = 2) is what bounds it in production).
+  // engine's own cap (asserted above = 10) is what bounds it in production).
   const w4 = await fanout(4, 50, 4);
   assert(w4 <= w2 + Math.max(40, w2 * 0.4), `cap4 (${w4}ms) ≤ cap2 (${w2}ms) — extra workers don't regress`);
 

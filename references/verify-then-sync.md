@@ -5,7 +5,7 @@
 The blueprint's JobCard lists jobs that are already present in git history
 (commits on the branch) AND/OR the working tree. The plan is not "pending work" —
 it is "done but uncommitted/unpushed." Do NOT spawn Worker/Verifier subagents in
-this case; the loop guard + 2-agent concurrency machinery adds nothing and can
+this case; the loop guard + bounded-concurrency Worker/Verifier machinery adds nothing and can
 escalate otherwise-healthy jobs.
 
 Detect it:

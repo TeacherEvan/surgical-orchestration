@@ -1,7 +1,7 @@
 // e2e.spec.ts (Task 5 — Playwright E2E).
 // Drives the real CLI as a subprocess (the Playwright-recommended path for CLI
 // automation) and asserts the review pipeline emits classification + Composer 2+2.
-// Run with: npx playwright test bench/e2e.spec.ts  (global @playwright/test 1.62.1)
+// Run with: npx playwright test benchmarks/e2e.spec.ts  (global @playwright/test 1.62.1)
 import { test, expect } from '@playwright/test';
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
